@@ -1,8 +1,8 @@
 import { motion } from 'motion/react'
 import LettresDecoupees from '../ui/LettresDecoupees.jsx'
 import FondPacman from '../decor/FondPacman.jsx'
+import photoTrophee from '../../assets/images/Trophée.png'
 
-// 👉 Quand tu auras la photo floutée du trophée : importe-la et mets-la en background de la div « photo ».
 export default function Trophee() {
   return (
     <section className="relative overflow-hidden">
@@ -35,12 +35,8 @@ export default function Trophee() {
           viewport={{ once: true, margin: '-20%' }}
           transition={{ duration: 0.7 }}
         >
-          {/* « photo » floutée du trophée */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 blur-2xl"
-            style={{ background: 'radial-gradient(ellipse 45% 55% at 50% 35%, #f3c33b 0%, #b07a1c 45%, transparent 75%), radial-gradient(ellipse 60% 25% at 50% 92%, #5d6b82 0%, transparent 70%)' }}
-          />
+          {/* photo du trophée, floutée (agrandie pour que le flou ne laisse pas de bord net) */}
+          <img src={photoTrophee} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover blur-xl" />
           {/* tampon « TOP SECRET » (maquette Figma : pas de cadre, deux mots penchés, TOP décalé à gauche).
               Centré par un conteneur flex : motion gère la rotation, sans écraser un translate. */}
           <div className="absolute inset-0 flex items-center justify-center">
