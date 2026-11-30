@@ -58,7 +58,7 @@ export default function PageValidation() {
               src={m.src}
               alt=""
               className="absolute"
-              style={{ left: m.left, width: '18%', top: 'calc(var(--l) * -0.1)' }}
+              style={{ left: m.left, width: '18%', top: 'calc(var(--l) * -0.035)' }}
               initial={{ y: 40, opacity: 0, rotate: m.rot * 3 }}
               animate={{ y: 0, opacity: 1, rotate: m.rot }}
               transition={{ type: 'spring', stiffness: 220, damping: 14, delay: m.delai }}

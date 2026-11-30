@@ -101,7 +101,7 @@ export default function HeroScene({ progress, principal }) {
 
       <h1 className="sr-only">La Nuit MMI — 24 heures pour créer</h1>
 
-      <div className="absolute inset-x-0 bottom-6 overflow-hidden pt-4 pb-2">
+      <div className="absolute inset-x-0 bottom-10">
         <motion.div style={{ y: bandeauY, opacity: bandeauOp }}>
           <Bandeau rotation={-2} />
         </motion.div>
