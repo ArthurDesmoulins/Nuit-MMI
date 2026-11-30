@@ -1,0 +1,91 @@
+import { useCallback, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import FondEtoile from '../components/decor/FondEtoile.jsx'
+import FondPacman from '../components/decor/FondPacman.jsx'
+import MessageHacker from '../components/hack/MessageHacker.jsx'
+import SaisieCode from '../components/hack/SaisieCode.jsx'
+import ErreurGlitch from '../components/hack/ErreurGlitch.jsx'
+import TransitionDehack from '../components/hack/TransitionDehack.jsx'
+import CompteARebours from '../components/ui/CompteARebours.jsx'
+import BoutonRond from '../components/ui/BoutonRond.jsx'
+import { LONGUEUR_CODE, MOQUERIES } from '../config.js'
+import { memoriserAcces, verifierCode } from '../lib/acces.js'
+
+// Étape 1 : le site est piraté. On retrouve les 11 lettres puis on clique sur « DÉHACKER ».
+export default function PageHack() {
+  const navigate = useNavigate()
+  const [valeurs, setValeurs] = useState(() => Array(LONGUEUR_CODE).fill(''))
+  const [message, setMessage] = useState('')
+  const [essais, setEssais] = useState(0)
+  const [erreur, setErreur] = useState(false)
+  const [valide, setValide] = useState(false)
+  const [sequence, setSequence] = useState(false)
+  const refs = useRef([])
+
+  const finTransition = useCallback(() => navigate('/valide', { replace: true }), [navigate])
+
+  const valider = async (e) => {
+    e.preventDefault()
+    if (valide) return
+    const code = valeurs.join('')
+    if (code.length < LONGUEUR_CODE) {
+      setMessage(`Il manque ${LONGUEUR_CODE - code.length} lettre${LONGUEUR_CODE - code.length > 1 ? 's' : ''}…`)
+      refs.current[valeurs.findIndex((v) => !v)]?.focus()
+      return
+    }
+    if (await verifierCode(code)) {
+      memoriserAcces(code)
+      setValide(true)
+      setMessage('')
+      setTimeout(() => setSequence(true), 700)
+    } else {
+      setEssais((n) => n + 1)
+      setMessage(MOQUERIES[essais % MOQUERIES.length])
+      setErreur(true)
+      setTimeout(() => setErreur(false), 600)
+    }
+  }
+
+  return (
+    <div className="relative min-h-svh overflow-hidden bg-nuit">
+      <FondEtoile />
+      <div className="relative">
+        <FondPacman variante="hackHaut" />
+        <section className="conteneur relative pt-12 pb-14 md:pt-36 md:pb-28">
+          <MessageHacker />
+        </section>
+      </div>
+
+      <CompteARebours />
+
+      <div className="relative">
+      <FondPacman variante="hackBas" />
+      <form onSubmit={valider} className="conteneur section-y relative">
+        <div className="text-center">
+          <h1 className="font-titre text-[clamp(2.6rem,6vw,5rem)] leading-none font-bold">
+            <span className="text-rose">Retrouvez</span> le code
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg font-semibold md:text-xl">Onze lettres, éparpillées sur les publications et stories. Remettez-les dans les cases et débloquez le site !</p>
+        </div>
+
+        <div className="mx-auto mt-12 flex max-w-[1100px] justify-center">
+          <SaisieCode valeurs={valeurs} setValeurs={setValeurs} refs={refs} erreur={erreur} valide={valide} />
+        </div>
+
+        <p aria-live="polite" className="mt-6 min-h-8 text-center font-courier text-xl text-rose">
+          {message}
+        </p>
+
+        <div className="mt-6 flex justify-center">
+          <BoutonRond type="submit" titre="DÉHACKER" disabled={valide} className="w-40 text-base md:w-48 md:text-lg" />
+        </div>
+      </form>
+      </div>
+
+      {erreur && <ErreurGlitch key={essais} />}
+      <AnimatePresence>{sequence && <TransitionDehack code={valeurs} onFin={finTransition} />}</AnimatePresence>
+      {valide && !sequence && <motion.div className="fixed inset-0 z-[95] bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.6, 0] }} transition={{ duration: 0.5 }} />}
+    </div>
+  )
+}

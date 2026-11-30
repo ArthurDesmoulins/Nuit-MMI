@@ -1,0 +1,56 @@
+# Nuit MMI 2027 — site React + Tailwind
+
+## Installation dans ton projet
+
+1. Copie `src/`, `index.html` et `vite.config.js` dans ton dossier **Nuit MMI final** (en remplaçant les fichiers existants).
+2. Installe les dépendances :
+
+```bash
+npm i react-router-dom motion tailwindcss @tailwindcss/vite @fontsource/space-grotesk @fontsource/titillium-web @fontsource/archivo-black @fontsource/bodoni-moda @fontsource/courier-prime @fontsource/rubik @fontsource/abril-fatface @fontsource/special-elite
+```
+
+3. `npm run dev`
+
+Tu peux supprimer `src/App.css`, `src/assets/react.svg`, `vite.svg` et `hero.png` (non utilisés).
+
+## Parcours
+
+| Route         | Page                                      |
+| ------------- | ----------------------------------------- |
+| `#/`          | Site piraté : timer + 11 cases + DÉHACKER |
+| `#/valide`    | « La Nuit MMI est à vous » + DÉCOUVRIR    |
+| `#/evenement` | Intro fantôme (au scroll) puis accueil    |
+| `#/programme` | Programme heure par heure                 |
+| `#/jour-j`    | « La nuit n’a pas encore commencé »       |
+| `#/apres`     | « La nuit n’a pas encore commencé »       |
+
+Code : le mot de 11 lettres (stocké en SHA-256 dans `src/config.js`, jamais en clair).
+Une fois trouvé, il est gardé dans le `localStorage`. Pour rejouer le hack :
+`localStorage.removeItem('nuitmmi-code')` dans la console.
+
+## Arborescence
+
+```
+src/
+├─ config.js                  date de la nuit, hash du code, moqueries
+├─ App.jsx / main.jsx         routes + protection par code
+├─ data/                      textes : programme, sommaire, liens, fantômes du hero
+├─ lib/                       vérif du code, compte à rebours, aléatoire
+├─ pages/                     PageHack, PageValidation, PageEvenement, PageProgramme, PagePasCommence
+└─ components/
+   ├─ ui/        LettresDecoupees, BoutonRond, Bandeau, CompteARebours, Logo
+   ├─ decor/     Fantome, HackerCapuche, FondEtoile, FondPacman, formes.js
+   ├─ layout/    Navbar, Footer, SiteLayout
+   ├─ hack/      MessageHacker, SaisieCode, ErreurGlitch, TransitionDehack
+   ├─ accueil/   IntroFantome, HeroScene, Presentation, Sommaire, Live, Trophee
+   └─ programme/ HeroProgramme, Timeline
+```
+
+## Réglages rapides
+
+- **Couleurs / polices** : bloc `@theme` dans `src/index.css`.
+- **Timing de l’intro fantôme** : constantes `MORPH`, `DEZOOM`, `NAV` en haut de `IntroFantome.jsx`
+  (hauteur totale : `h-[420vh]`).
+- **Position des fantômes du hero** : `src/data/fantomesHero.js`.
+- **Logo** : `components/ui/Logo.jsx` est un logo texte, remplace-le par ton SVG.
+- **Lien Twitch** : `LIEN_TWITCH` dans `Live.jsx`.
