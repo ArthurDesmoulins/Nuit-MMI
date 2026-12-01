@@ -5,18 +5,10 @@ import FondPacman from '../components/decor/FondPacman.jsx'
 import LettresDecoupees from '../components/ui/LettresDecoupees.jsx'
 import BoutonRond from '../components/ui/BoutonRond.jsx'
 import corpsHacker from '../assets/images/Hacker nuit MMI.png'
-import mainGauche from '../assets/images/Main gauche.png'
-import mainDroite from '../assets/images/Main droite.png'
 
 // Part du corps du hacker (en largeurs) qui dépasse au-dessus de la carte : jusque sous les yeux.
 // Image 405 × 557, yeux vers 54 % de la hauteur → bord de la carte à ~58 % = 0,8 largeur.
 const CORPS_VISIBLE = 0.8
-
-// Mains posées sur le bord : la gauche (bleu foncé) côté ombre, la droite (rose) côté lumière.
-const MAINS = [
-  { cle: 'gauche', src: mainGauche, left: '12%', rot: -6, delai: 1.1 },
-  { cle: 'droite', src: mainDroite, left: '70%', rot: 6, delai: 1.25 },
-]
 
 const INFOS = [
   { titre: 'Quand ?', texte: 'Jeudi 7 janvier 2027 à 9h00' },
@@ -50,21 +42,6 @@ export default function PageValidation() {
           animate={{ y: 0, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 120, damping: 12, delay: 0.6 }}
         />
-        {/* ses deux mains agrippent le bord de la carte (devant la carte) */}
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-[9%] z-20" style={{ width: 'var(--l)' }}>
-          {MAINS.map((m) => (
-            <motion.img
-              key={m.cle}
-              src={m.src}
-              alt=""
-              className="absolute"
-              style={{ left: m.left, width: '18%', top: 'calc(var(--l) * -0.035)' }}
-              initial={{ y: 40, opacity: 0, rotate: m.rot * 3 }}
-              animate={{ y: 0, opacity: 1, rotate: m.rot }}
-              transition={{ type: 'spring', stiffness: 220, damping: 14, delay: m.delai }}
-            />
-          ))}
-        </div>
         <motion.div
           className="relative z-10 px-7 pt-14 pb-16 text-nuit sm:px-14 md:px-[9%] md:pt-20 md:pb-24"
           initial={{ opacity: 0, y: 60, rotate: 2 }}

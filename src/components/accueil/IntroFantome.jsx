@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -6,84 +6,28 @@ import {
   useTransform,
 } from "motion/react";
 import HeroScene from "./HeroScene.jsx";
+import VideoMorph from "./VideoMorph.jsx";
+import photoHacker from "../../assets/images/Hacker nuit MMI.png";
 import { SLOT_PRINCIPAL } from "../../data/fantomesHero.js";
-import { Yeux } from "../decor/Fantome.jsx";
-import { DegradeCapuche } from "../decor/HackerCapuche.jsx";
-import {
-  CAPUCHE,
-  CORPS_FANTOME,
-  DEGRADES,
-  ORDI,
-  VISAGE,
-} from "../decor/formes.js";
+import Fantome from "../decor/Fantome.jsx";
 import { opaciteNav } from "../layout/visibiliteNav.js";
 
 // Étapes de l'intro (en fraction du scroll de la section)
-const MORPH = [0.08, 0.38]; // le hacker perd sa capuche et son ordi
+const MORPH = [0.08, 0.38]; // le hacker perd sa capuche (vidéo « Hacker to Ghost » lue au scroll)
+const DEPART = [MORPH[0], MORPH[0] + 0.025]; // photo de départ → vidéo
+const RELAIS = [MORPH[1] - 0.01, MORPH[1] + 0.03]; // fin de la vidéo → fondu vers le fantôme SVG
 const DEZOOM = [0.5, 0.86]; // le fantôme rapetisse et rejoint les autres
 const NAV = [0.74, 0.9]; // la barre de nav apparaît
 
-/** Le fantôme qui se transforme : toutes les couches du hacker + du fantôme classique. */
-function FantomeMorph({ progress }) {
-  const id = useId();
-  const capucheY = useTransform(progress, MORPH, [0, -170]);
-  const capucheRot = useTransform(progress, MORPH, [0, -14]);
-  const capucheOp = useTransform(progress, [MORPH[0] + 0.1, MORPH[1]], [1, 0]);
-  const visageOp = useTransform(
-    progress,
-    [MORPH[0] + 0.06, MORPH[1] - 0.04],
-    [1, 0],
-  );
-  const corpsOp = useTransform(
-    progress,
-    [MORPH[0] + 0.04, MORPH[1] - 0.06],
-    [0, 1],
-  );
-  const ordiY = useTransform(progress, MORPH, [0, 260]);
-  const ordiOp = useTransform(progress, [MORPH[0], MORPH[1] - 0.05], [1, 0]);
-  const [haut, bas] = DEGRADES.violet;
-
-  return (
-    <svg
-      viewBox="0 0 400 440"
-      overflow="visible"
-      aria-hidden="true"
-      className="w-full"
-    >
-      <DegradeCapuche id={id} />
-      <defs>
-        <linearGradient id={`${id}-c`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={haut} />
-          <stop offset="1" stopColor={bas} />
-        </linearGradient>
-      </defs>
-      <motion.path
-        d={CORPS_FANTOME}
-        fill={`url(#${id}-c)`}
-        style={{ opacity: corpsOp }}
-      />
-      <motion.path
-        d={CAPUCHE}
-        fill={`url(#${id})`}
-        style={{ y: capucheY, rotate: capucheRot, opacity: capucheOp }}
-      />
-      <motion.path
-        d={VISAGE}
-        fill={`url(#${id}-v)`}
-        style={{ opacity: visageOp }}
-      />
-      <Yeux />
-      <motion.g style={{ y: ordiY, opacity: ordiOp }}>
-        <path d={ORDI} fill="#23214a" />
-      </motion.g>
-    </svg>
-  );
-}
+// Photo du hacker calée sur la 1re image de la vidéo (mesurée : hacker 192 px de large dans la vidéo,
+// fantôme final 183 px → repère du fantôme SVG 400 × 440). En % du conteneur.
+const PHOTO_DEPART = { left: "11.5%", top: "1.1%", width: "76.6%" };
 
 /**
  * Intro de la page Événement (après « Découvrir le site ») :
- * 1. le hacker à capuche derrière son ordi, sans nav ni footer
- * 2. au scroll il perd sa capuche → fantôme classique
+ * 1. la photo du hacker à capuche, sans nav ni footer
+ * 2. au scroll : vidéo « Hacker to Ghost » lue en même temps que le scroll (il perd sa capuche)
+ * 2 bis. fin de la vidéo → fondu vers le fantôme SVG
  * 3. on scrolle encore : il dézoome, les autres fantômes arrivent, la nav apparaît → hero.
  */
 export default function IntroFantome() {
@@ -101,6 +45,16 @@ export default function IntroFantome() {
   const indiceOp = useTransform(p, [0, 0.06], [1, 0]);
   const texteOp = useTransform(p, [0.34, 0.4, 0.5, 0.56], [0, 1, 1, 0]);
 
+  // photo → vidéo → fantôme SVG. Tant que la vidéo n'est pas prête, la photo reste jusqu'au fantôme.
+  const [videoPrete, setVideoPrete] = useState(false);
+  const quandPrete = useCallback(() => setVideoPrete(true), []);
+  // fantôme SVG : opaque dès le début du relais, sous la vidéo qui s'efface (pas de transparence pendant le fondu)
+  const opaciteSvg = useTransform(p, [RELAIS[0] - 0.002, RELAIS[0]], [0, 1]);
+  // vidéo : opaque dès le début de la métamorphose (la photo s'efface par-dessus), puis fondu vers le SVG
+  const opaciteVideo = useTransform(p, [DEPART[0] - 0.002, DEPART[0], RELAIS[0], RELAIS[1]], [0, 1, 1, 0]);
+  const photoVersVideo = useTransform(p, DEPART, [1, 0]);
+  const photoVersSvg = useTransform(p, RELAIS, [1, 0]);
+
   // nav cachée pendant l'intro
   useEffect(() => {
     opaciteNav.set(0);
@@ -115,8 +69,19 @@ export default function IntroFantome() {
       className="absolute top-1/2 left-1/2 w-[62vmin] -translate-x-1/2 -translate-y-1/2"
       style={{ x, y, scale: echelle, rotate }}
     >
-      <div className="animate-flotte" style={{ animationDuration: "7s" }}>
-        <FantomeMorph progress={p} />
+      <div className="relative animate-flotte" style={{ animationDuration: "7s" }}>
+        <motion.div style={{ opacity: opaciteSvg }}>
+          <Fantome degrade="violet" className="w-full" />
+        </motion.div>
+        <VideoMorph progress={p} plage={MORPH} onPret={quandPrete} style={{ opacity: opaciteVideo }} />
+        {/* état de départ : la photo du hacker, puis la vidéo prend le relais quand on scrolle */}
+        <motion.img
+          src={photoHacker}
+          alt=""
+          aria-hidden="true"
+          className="absolute"
+          style={{ ...PHOTO_DEPART, opacity: videoPrete ? photoVersVideo : photoVersSvg }}
+        />
       </div>
     </motion.div>
   );
