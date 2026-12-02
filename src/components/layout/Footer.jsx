@@ -8,7 +8,7 @@ import FlecheLien from "../ui/FlecheLien.jsx";
 export default function Footer() {
   return (
     <footer className="relative overflow-hidden bg-bleu">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-16 pb-10 md:grid-cols-[1.6fr_1fr] md:px-10">
+      <div className="conteneur grid gap-12 pt-16 pb-10 md:grid-cols-[1.6fr_1fr]">
         <div>
           <p className="font-texte text-[clamp(2.4rem,5vw,4rem)] leading-none font-bold uppercase">
             La nuit nous
@@ -54,16 +54,19 @@ export default function Footer() {
         className="pointer-events-none absolute top-14 -right-16 hidden w-72 animate-flotte lg:block"
       />
 
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 border-t-2 border-rose/70 px-6 py-6 text-sm md:flex-row md:px-10">
-        <Logo className="text-[30px]" annee />
-        <p>Un projet étudiant · MMI Limoges · 2027</p>
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="cursor-pointer transition hover:text-jaune"
-        >
-          Retour en haut ↑
-        </button>
+      {/* même conteneur que le reste du site ; le trait rose reste dans les marges */}
+      <div className="conteneur">
+        <div className="flex flex-col items-center justify-between gap-4 border-t-2 border-rose/70 py-6 text-sm md:flex-row">
+          <Logo className="text-[30px]" annee />
+          <p>Un projet étudiant · MMI Limoges · 2027</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="cursor-pointer transition hover:text-jaune"
+          >
+            Retour en haut ↑
+          </button>
+        </div>
       </div>
     </footer>
   );
