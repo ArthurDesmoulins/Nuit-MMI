@@ -13,11 +13,11 @@ import Fantome from "../decor/Fantome.jsx";
 import { opaciteNav } from "../layout/visibiliteNav.js";
 
 // Étapes de l'intro (en fraction du scroll de la section)
-const MORPH = [0.08, 0.38]; // le hacker perd sa capuche (vidéo « Hacker to Ghost » lue au scroll)
+const MORPH = [0.07, 0.45]; // le hacker perd sa capuche (vidéo « Hacker to Ghost » lue au scroll) — ~1,5 écran de scroll
 const DEPART = [MORPH[0], MORPH[0] + 0.025]; // photo de départ → vidéo
 const RELAIS = [MORPH[1] - 0.01, MORPH[1] + 0.03]; // fin de la vidéo → fondu vers le fantôme SVG
-const DEZOOM = [0.5, 0.86]; // le fantôme rapetisse et rejoint les autres
-const NAV = [0.74, 0.9]; // la barre de nav apparaît
+const DEZOOM = [0.56, 0.88]; // le fantôme rapetisse et rejoint les autres
+const NAV = [0.77, 0.91]; // la barre de nav apparaît
 
 // Photo du hacker calée sur la 1re image de la vidéo (mesurée : hacker 192 px de large dans la vidéo,
 // fantôme final 183 px → repère du fantôme SVG 400 × 440). En % du conteneur.
@@ -43,7 +43,7 @@ export default function IntroFantome() {
   const y = useTransform(p, DEZOOM, ["0vh", `${SLOT_PRINCIPAL.top - 50}vh`]);
   const rotate = useTransform(p, DEZOOM, [0, SLOT_PRINCIPAL.rot]);
   const indiceOp = useTransform(p, [0, 0.06], [1, 0]);
-  const texteOp = useTransform(p, [0.34, 0.4, 0.5, 0.56], [0, 1, 1, 0]);
+  const texteOp = useTransform(p, [0.42, 0.48, 0.56, 0.61], [0, 1, 1, 0]);
 
   // photo → vidéo → fantôme SVG. Tant que la vidéo n'est pas prête, la photo reste jusqu'au fantôme.
   const [videoPrete, setVideoPrete] = useState(false);
@@ -87,7 +87,7 @@ export default function IntroFantome() {
   );
 
   return (
-    <section ref={ref} className="relative h-[420vh]" aria-label="Introduction">
+    <section ref={ref} className="relative h-[480vh]" aria-label="Introduction">
       <div className="sticky top-0 h-svh overflow-hidden">
         <HeroScene progress={p} principal={principal} />
 

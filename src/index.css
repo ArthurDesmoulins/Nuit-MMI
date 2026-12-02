@@ -239,6 +239,16 @@
   }
 }
 
+/* 🥚 Mode destruction : le viseur remplace la souris (sauf sur le tableau de bord) */
+.mode-destruction,
+.mode-destruction * {
+  cursor: none !important;
+}
+.mode-destruction [data-destruction-hud],
+.mode-destruction [data-destruction-hud] * {
+  cursor: pointer !important;
+}
+
 /* Points du labyrinthe : ils apparaissent un par un, comme un chemin qui se trace */
 .point-labyrinthe {
   transform-box: fill-box;

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { estDeverrouille } from './lib/acces.js'
+import { estDeverrouille, estModeDestruction } from './lib/acces.js'
 import PageHack from './pages/PageHack.jsx'
 import PageValidation from './pages/PageValidation.jsx'
 import PageEvenement from './pages/PageEvenement.jsx'
 import PageProgramme from './pages/PageProgramme.jsx'
 import PagePasCommence from './pages/PagePasCommence.jsx'
 import SiteLayout from './components/layout/SiteLayout.jsx'
+import ModeDestruction from './components/easter/ModeDestruction.jsx'
 
 // Le site n'est accessible qu'une fois le code trouvé (sinon retour à la page piratée).
 function AccesProtege({ children }) {
@@ -45,11 +46,28 @@ function RemonterEnHaut() {
   return null
 }
 
+// 🥚 Easter egg : débloqué avec le mot secret → fusil à pompe sur tout le site (sauf la page du code).
+// Remonté à chaque page : les impacts repartent de zéro sur la nouvelle page.
+function EasterEggDestruction() {
+  const { pathname } = useLocation()
+  const [actif, setActif] = useState(false)
+  useEffect(() => {
+    let ok = true
+    estModeDestruction().then((v) => ok && setActif(v))
+    return () => {
+      ok = false
+    }
+  }, [pathname])
+  if (!actif || pathname === '/') return null
+  return <ModeDestruction key={pathname} />
+}
+
 // Parcours : page piratée → bon code → transition → validation → intro fantôme → site
 export default function App() {
   return (
     <>
       <RemonterEnHaut />
+      <EasterEggDestruction />
       <Routes>
         <Route path="/" element={<Accueil />} />
         <Route

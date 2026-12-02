@@ -6,6 +6,8 @@ import { rng } from '../../lib/aleatoire.js'
 // Séquence jouée quand le bon code est saisi (reprise de l'ancienne version, aux couleurs 2027) :
 // terminal → barre de chargement → le code se recolle → tampon « SAUVÉ » + confettis → cercle qui recouvre tout.
 const LIGNES = ['> connexion au serveur nuitmmi.fr…', '> vérification du code………… OK', '> expulsion du hacker…', '> restauration des fichiers…']
+// easter egg : le mot secret arme le visiteur au lieu de réparer le site
+const LIGNES_DESTRUCTION = ['> connexion au serveur nuitmmi.fr…', '> code inattendu………… ACCEPTÉ ?!', '> chargement des munitions…', '> mode destruction activé']
 const COULEURS = ['#f8f08a', '#e8a5cb', '#5e509c', '#f3eedb', '#2b3489']
 
 // Moments clés (en secondes)
@@ -44,7 +46,8 @@ function Confettis() {
   )
 }
 
-export default function TransitionDehack({ code, onFin }) {
+export default function TransitionDehack({ code, onFin, destruction = false }) {
+  const lignes = destruction ? LIGNES_DESTRUCTION : LIGNES
   const [pourcent, setPourcent] = useState(0)
   const [fete, setFete] = useState(false)
   // chaque lettre part d'un point au hasard de l'écran
@@ -94,7 +97,7 @@ export default function TransitionDehack({ code, onFin }) {
         animate={{ opacity: [1, 1, 0], y: [0, 0, -40] }}
         transition={{ duration: T_LETTRES, times: [0, 0.85, 1] }}
       >
-        {LIGNES.map((l, i) => (
+        {lignes.map((l, i) => (
           <motion.p key={l} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.3, duration: 0.25 }} className="py-1">
             {l}
           </motion.p>
@@ -136,8 +139,8 @@ export default function TransitionDehack({ code, onFin }) {
         transition={{ type: 'spring', stiffness: 400, damping: 18, delay: T_TAMPON }}
         style={{ x: '-50%', y: '-50%', marginTop: 110 }}
       >
-        <span className="font-archivo text-[46px] leading-none md:text-[60px]">SAUVÉ</span>
-        <span className="font-courier text-[18px] md:text-[22px]">hacker expulsé</span>
+        <span className="font-archivo text-[46px] leading-none md:text-[60px]">{destruction ? 'ARMÉ' : 'SAUVÉ'}</span>
+        <span className="font-courier text-[18px] md:text-[22px]">{destruction ? 'cliquez pour tirer' : 'hacker expulsé'}</span>
       </motion.div>
       {fete && <Confettis />}
 

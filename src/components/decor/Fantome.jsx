@@ -23,7 +23,7 @@ export default function Fantome({ degrade = 'violet', renverse = false, regard =
   const id = useId()
   const [haut, bas] = DEGRADES[degrade] ?? DEGRADES.violet
   return (
-    <svg viewBox="0 0 400 440" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 400 440" className={className} style={style} aria-hidden="true" data-fantome>
       <defs>
         <linearGradient id={id} x1="0" y1={renverse ? 1 : 0} x2="0" y2={renverse ? 0 : 1}>
           <stop offset="0" stopColor={haut} />

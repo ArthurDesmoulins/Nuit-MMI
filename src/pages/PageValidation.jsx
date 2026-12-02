@@ -71,7 +71,7 @@ export default function PageValidation() {
 
           {/* le bouton déborde sur le bas de la carte, à droite (maquette Figma) */}
           <div className="relative mt-8 -mb-32 flex justify-end md:absolute md:right-[13%] md:-bottom-[8%] md:m-0">
-            <BoutonRond titre="DÉCOUVRIR" onClick={decouvrir} className="w-40 text-base md:w-[clamp(13rem,15vw,15rem)] md:text-xl" />
+            <BoutonRond titre="DÉCOUVRIR" onClick={decouvrir} sansTir className="w-40 text-base md:w-[clamp(13rem,15vw,15rem)] md:text-xl" />
           </div>
         </motion.div>
       </div>

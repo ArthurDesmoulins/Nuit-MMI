@@ -11,7 +11,8 @@ import TransitionDehack from '../components/hack/TransitionDehack.jsx'
 import CompteARebours from '../components/ui/CompteARebours.jsx'
 import BoutonRond from '../components/ui/BoutonRond.jsx'
 import { LONGUEUR_CODE, MOQUERIES } from '../config.js'
-import { memoriserAcces, verifierCode } from '../lib/acces.js'
+import { memoriserAcces, verifierCode, verifierEasterEgg, verifierScreamer } from '../lib/acces.js'
+import Screamer from '../components/easter/Screamer.jsx'
 
 // Étape 1 : le site est piraté. On retrouve les 11 lettres puis on clique sur « DÉHACKER ».
 export default function PageHack() {
@@ -22,9 +23,17 @@ export default function PageHack() {
   const [erreur, setErreur] = useState(false)
   const [valide, setValide] = useState(false)
   const [sequence, setSequence] = useState(false)
+  const [destruction, setDestruction] = useState(false) // easter egg : mot secret → mode destruction
+  const [screamer, setScreamer] = useState(false) // easter egg : autre mot secret → singe qui hurle
   const refs = useRef([])
 
   const finTransition = useCallback(() => navigate('/valide', { replace: true }), [navigate])
+  const finScreamer = useCallback(() => {
+    setScreamer(false)
+    setValeurs(Array(LONGUEUR_CODE).fill(''))
+    setMessage('« Je vous ai bien eu. » — le hacker')
+    window.scrollTo(0, 0)
+  }, [])
 
   const valider = async (e) => {
     e.preventDefault()
@@ -35,8 +44,16 @@ export default function PageHack() {
       refs.current[valeurs.findIndex((v) => !v)]?.focus()
       return
     }
-    if (await verifierCode(code)) {
+    // 🐒 screamer : on fait peur, puis retour au code (rien n'est débloqué)
+    if (await verifierScreamer(code)) {
+      setMessage('')
+      setScreamer(true)
+      return
+    }
+    const egg = !(await verifierCode(code)) && (await verifierEasterEgg(code))
+    if (egg || (await verifierCode(code))) {
       memoriserAcces(code)
+      setDestruction(egg)
       setValide(true)
       setMessage('')
       setTimeout(() => setSequence(true), 700)
@@ -91,7 +108,8 @@ export default function PageHack() {
       </div>
 
       {erreur && <ErreurGlitch key={essais} />}
-      <AnimatePresence>{sequence && <TransitionDehack code={valeurs} onFin={finTransition} />}</AnimatePresence>
+      {screamer && <Screamer onFin={finScreamer} />}
+      <AnimatePresence>{sequence && <TransitionDehack code={valeurs} onFin={finTransition} destruction={destruction} />}</AnimatePresence>
       {valide && !sequence && <motion.div className="fixed inset-0 z-[95] bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.6, 0] }} transition={{ duration: 0.5 }} />}
     </div>
   )
