@@ -3,6 +3,7 @@ import FondEtoile from '../decor/FondEtoile.jsx'
 import FondPacman from '../decor/FondPacman.jsx'
 import Fantome from '../decor/Fantome.jsx'
 import Bandeau from '../ui/Bandeau.jsx'
+import LogoNuitMMI from '../ui/LogoNuitMMI.jsx'
 import { FANTOMES_HERO, SLOT_PRINCIPAL } from '../../data/fantomesHero.js'
 
 
@@ -72,6 +73,9 @@ export default function HeroScene({ progress, principal }) {
   const opaciteDecor = useTransform(p, [0.5, 0.8], [0.35, 1])
   const bandeauY = useTransform(p, [0.75, 0.92], ['150%', '0%'])
   const bandeauOp = useTransform(p, [0.75, 0.85], [0, 1])
+  // le logo arrive à la fin de l'intro, une fois le hero en place (toujours visible sans intro)
+  const logoOp = useTransform(p, [0.84, 0.96], [0, 1])
+  const logoEchelle = useTransform(p, [0.84, 0.96], [0.85, 1])
 
   return (
     <div className="relative h-svh w-full overflow-hidden bg-nuit">
@@ -99,7 +103,21 @@ export default function HeroScene({ progress, principal }) {
         </div>
       )}
 
-      <h1 className="sr-only">La Nuit MMI — 24 heures pour créer</h1>
+      {/* Logo Nuit MMI au centre, AU-DESSUS des fantômes. Le halo bleu nuit derrière lui assombrit
+          les fantômes qui passent dessous : le logo reste lisible quoi qu'il arrive. */}
+      <motion.h1
+        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+        style={{ opacity: logoOp, scale: logoEchelle }}
+      >
+        <span className="relative w-[min(72vw,clamp(240px,36vw,560px))]">
+          <span
+            aria-hidden="true"
+            className="absolute -inset-[45%]"
+            style={{ background: 'radial-gradient(closest-side, rgba(11,12,29,0.92) 35%, rgba(11,12,29,0.6) 65%, rgba(11,12,29,0) 100%)' }}
+          />
+          <LogoNuitMMI className="relative w-full text-white" titre="La Nuit MMI 2027 — 24 heures pour créer" />
+        </span>
+      </motion.h1>
 
       <div className="absolute inset-x-0 bottom-10">
         <motion.div style={{ y: bandeauY, opacity: bandeauOp }}>

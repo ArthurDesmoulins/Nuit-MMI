@@ -1,14 +1,11 @@
-import logoNuitMMI from '../../assets/images/Logo Nuit MMI.png'
+import LogoNuitMMI from './LogoNuitMMI.jsx'
 
-export default function Logo({ className = '', annee = false }) {
+// Logo du header, du menu mobile et du footer : le logo vectoriel, à la hauteur de 1,8 × la taille de police.
+// @param annee  affiche « 2027 » (oui par défaut, comme sur le logo officiel)
+export default function Logo({ className = '', annee = true }) {
   return (
-    <span className={`relative inline-flex items-center ${className}`} aria-label="Nuit MMI">
-      <img src={logoNuitMMI} alt="Nuit MMI" className="h-[1.8em] w-auto object-contain" />
-      {annee && (
-        <span aria-hidden="true" className="absolute -top-1 -right-7 font-titre text-[0.32em] text-current">
-          2027
-        </span>
-      )}
+    <span className={`inline-flex items-center text-white ${className}`}>
+      <LogoNuitMMI annee={annee} className="h-[1.8em] w-auto" />
     </span>
   )
 }

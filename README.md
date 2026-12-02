@@ -52,5 +52,5 @@ src/
 - **Timing de l’intro fantôme** : constantes `MORPH`, `DEZOOM`, `NAV` en haut de `IntroFantome.jsx`
   (hauteur totale : `h-[420vh]`).
 - **Position des fantômes du hero** : `src/data/fantomesHero.js`.
-- **Logo** : `components/ui/Logo.jsx` est un logo texte, remplace-le par ton SVG.
+- **Logo** : `components/ui/LogoNuitMMI.jsx` (logo vectoriel), utilisé par `components/ui/Logo.jsx` dans le header, le menu mobile et le footer.
 - **Lien Twitch** : `LIEN_TWITCH` dans `Live.jsx`.

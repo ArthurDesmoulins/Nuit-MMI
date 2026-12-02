@@ -2,8 +2,8 @@ import { motion } from 'motion/react'
 import LettresDecoupees from '../ui/LettresDecoupees.jsx'
 import FlecheLien from '../ui/FlecheLien.jsx'
 
-// Lien de la chaîne Twitch (à remplacer par la vraie)
-const LIEN_TWITCH = 'https://www.twitch.tv/'
+// Chaîne Twitch de la Nuit MMI
+const LIEN_TWITCH = 'https://www.twitch.tv/nuitmmilimoges'
 
 export default function Live() {
   return (

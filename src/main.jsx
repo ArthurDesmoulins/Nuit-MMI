@@ -12,6 +12,7 @@ import '@fontsource/bodoni-moda/800-italic.css'
 import '@fontsource/courier-prime/700.css'
 import '@fontsource/rubik-mono-one/400.css'
 import '@fontsource/big-shoulders-display/800'
+import '@fontsource/fira-sans/700.css' // « 2027 » du logo
 import './index.css'
 import App from './App.jsx'
 
