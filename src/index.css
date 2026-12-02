@@ -85,6 +85,160 @@
   }
 }
 
+/* ===== Glitch (page piratée) =====
+   Courtes salves sur un cycle : --g-duree (durée du cycle) et --g-delai (décalage) varient
+   d'un élément à l'autre pour que les glitchs ne tombent jamais en même temps. */
+.glitch-saccade {
+  animation: glitch-saccade var(--g-duree, 5s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+.glitch-rvb {
+  animation: glitch-rvb var(--g-duree, 5s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+.glitch-saccade.glitch-rvb {
+  animation:
+    glitch-saccade var(--g-duree, 5s) steps(1, end) var(--g-delai, 0s) infinite,
+    glitch-rvb var(--g-duree, 5s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+/* copies colorées du logo : cachées hors salve (et quand les animations sont réduites) */
+.glitch-tranche-a,
+.glitch-tranche-b {
+  clip-path: inset(0 0 100% 0);
+}
+.glitch-tranche-a {
+  animation: glitch-tranche-a var(--g-duree, 4s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+.glitch-tranche-b {
+  animation: glitch-tranche-b var(--g-duree, 4s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+.glitch-bande {
+  animation: glitch-bande var(--g-duree, 5s) steps(1, end) var(--g-delai, 0s) infinite;
+}
+.glitch-balayage {
+  animation: glitch-balayage 7s linear infinite;
+}
+
+@keyframes glitch-saccade {
+  0%,
+  100% {
+    transform: none;
+  }
+  90% {
+    transform: translate(-6px, 2px) skewX(-6deg);
+  }
+  92% {
+    transform: translate(5px, -1px) skewX(4deg);
+  }
+  94% {
+    transform: translate(-3px, 0);
+  }
+  96% {
+    transform: translate(3px, 1px) skewX(-2deg);
+  }
+  98% {
+    transform: none;
+  }
+}
+@keyframes glitch-rvb {
+  0%,
+  100% {
+    text-shadow: none;
+    filter: none;
+  }
+  90% {
+    text-shadow: 4px 0 #e8a5cb, -4px 0 #2b3489;
+    filter: hue-rotate(20deg);
+  }
+  93% {
+    text-shadow: -3px 0 #e8a5cb, 3px 0 #f8f08a;
+    filter: none;
+  }
+  96% {
+    text-shadow: 2px 0 #5e509c, -2px 0 #e8a5cb;
+  }
+  98% {
+    text-shadow: none;
+  }
+}
+@keyframes glitch-tranche-a {
+  0%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: none;
+  }
+  88% {
+    clip-path: inset(8% 0 72% 0);
+    transform: translateX(-7%);
+  }
+  90% {
+    clip-path: inset(55% 0 25% 0);
+    transform: translateX(5%);
+  }
+  92% {
+    clip-path: inset(30% 0 52% 0);
+    transform: translateX(-4%);
+  }
+  94% {
+    clip-path: inset(78% 0 4% 0);
+    transform: translateX(6%);
+  }
+  96% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes glitch-tranche-b {
+  0%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: none;
+  }
+  89% {
+    clip-path: inset(62% 0 18% 0);
+    transform: translateX(6%);
+  }
+  91% {
+    clip-path: inset(15% 0 65% 0);
+    transform: translateX(-5%);
+  }
+  93% {
+    clip-path: inset(40% 0 38% 0);
+    transform: translateX(3%);
+  }
+  95% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes glitch-bande {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  86% {
+    opacity: 0.85;
+    transform: translateX(-4%);
+  }
+  88% {
+    opacity: 0.35;
+    transform: translateX(6%);
+  }
+  90% {
+    opacity: 0.75;
+    transform: translateX(-2%);
+  }
+  92% {
+    opacity: 0;
+  }
+}
+/* barre claire qui descend lentement, comme un vieil écran */
+@keyframes glitch-balayage {
+  from {
+    transform: translateY(-20vh);
+  }
+  to {
+    transform: translateY(120vh);
+  }
+}
+
 /* Points du labyrinthe : ils apparaissent un par un, comme un chemin qui se trace */
 .point-labyrinthe {
   transform-box: fill-box;
@@ -127,8 +281,10 @@ body {
   color: var(--color-nuit);
 }
 
+/* « Animations réduites » : on coupe les animations CSS… sauf les glitchs de la page piratée
+   (courtes salves espacées de plusieurs secondes, voulues même avec ce réglage). */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not([class*='glitch-']),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

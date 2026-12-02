@@ -72,7 +72,7 @@ function calculerTirets({ w: W, h: H, traces }, w, h) {
   return { tirets, f }
 }
 
-export default function FondPacman({ variante = 'hero', className = '' }) {
+export default function FondPacman({ variante = 'hero', className = '', style }) {
   const ref = useRef(null)
   const [taille, setTaille] = useState(null)
   const visible = useInView(ref, { once: true, amount: 0.15 })
@@ -93,7 +93,7 @@ export default function FondPacman({ variante = 'hero', className = '' }) {
   )
 
   return (
-    <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+    <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} style={style}>
       {taille && (
         <svg width={taille.w} height={taille.h} className="absolute inset-0">
           {tirets.map((t, i) => {

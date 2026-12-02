@@ -6,6 +6,7 @@ import FondPacman from '../components/decor/FondPacman.jsx'
 import MessageHacker from '../components/hack/MessageHacker.jsx'
 import SaisieCode from '../components/hack/SaisieCode.jsx'
 import ErreurGlitch from '../components/hack/ErreurGlitch.jsx'
+import { BandesGlitch, FondGlitch, LogoGlitch } from '../components/hack/Glitch.jsx'
 import TransitionDehack from '../components/hack/TransitionDehack.jsx'
 import CompteARebours from '../components/ui/CompteARebours.jsx'
 import BoutonRond from '../components/ui/BoutonRond.jsx'
@@ -49,21 +50,27 @@ export default function PageHack() {
 
   return (
     <div className="relative min-h-svh overflow-hidden bg-nuit">
-      <FondEtoile />
+      <FondEtoile className="glitch-saccade" style={{ '--g-duree': '6.7s', '--g-delai': '2s' }} />
+      <FondGlitch />
       <div className="relative">
-        <FondPacman variante="hackHaut" />
-        <section className="conteneur relative pt-12 pb-14 md:pt-36 md:pb-28">
+        <FondPacman variante="hackHaut" className="glitch-saccade" style={{ '--g-duree': '5.9s', '--g-delai': '3.4s' }} />
+        <section className="conteneur relative pt-44 pb-14 md:pt-64 md:pb-28">
+          {/* le logo, visible tout de suite… mais piraté lui aussi */}
+          <LogoGlitch className="absolute top-8 left-1/2 w-[clamp(180px,20vw,300px)] -translate-x-1/2 md:top-10" />
           <MessageHacker />
         </section>
       </div>
 
-      <CompteARebours />
+      <div className="glitch-saccade relative" style={{ '--g-duree': '5.3s', '--g-delai': '2.6s' }}>
+        <CompteARebours />
+        <BandesGlitch decalage={2.6} />
+      </div>
 
       <div className="relative">
       <FondPacman variante="hackBas" />
       <form onSubmit={valider} className="conteneur section-y relative">
         <div className="text-center">
-          <h1 className="font-titre text-[clamp(2.6rem,6vw,5rem)] leading-none font-bold">
+          <h1 className="glitch-rvb font-titre text-[clamp(2.6rem,6vw,5rem)] leading-none font-bold" style={{ '--g-duree': '6.1s', '--g-delai': '1.3s' }}>
             <span className="text-rose">Retrouvez</span> le code
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg font-semibold md:text-xl">Onze lettres, éparpillées sur les publications et stories. Remettez-les dans les cases et débloquez le site !</p>

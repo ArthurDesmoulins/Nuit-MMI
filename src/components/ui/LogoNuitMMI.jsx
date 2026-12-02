@@ -1,8 +1,10 @@
 // Logo Nuit MMI en vectoriel (repris de Logo.svg) : net à toutes les tailles.
 // Couleur = currentColor (blanc par défaut via text-white).
-export default function LogoNuitMMI({ className = '', annee = true, titre = 'Nuit MMI 2027' }) {
+// aria-hidden : copie décorative (ex. calques du glitch), ignorée par les lecteurs d'écran.
+export default function LogoNuitMMI({ className = '', annee = true, titre = 'Nuit MMI 2027', style, 'aria-hidden': cache = false }) {
+  const a11y = cache ? { 'aria-hidden': true } : { role: 'img', 'aria-label': titre }
   return (
-    <svg viewBox="0 0 463.08 279.68" className={className} role="img" aria-label={titre} fill="currentColor">
+    <svg viewBox="0 0 463.08 279.68" className={className} style={style} {...a11y} fill="currentColor">
       {/* NUIT */}
       <path d="M101.14,7.81l-.02,133.59-101.12-.02L.02,5.54l83.18,106.77.02-104.51h17.92Z" />
       <path
