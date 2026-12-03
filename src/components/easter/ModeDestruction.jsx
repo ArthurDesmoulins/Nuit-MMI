@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { oublierAcces } from '../../lib/acces.js'
+import gifFusil from '../../assets/images/Shotgun.gif'
 
 // 🥚 Easter egg « mode destruction » (site débloqué avec le mot secret, voir config.js).
 // Un fusil à pompe vu à la première personne suit la souris : chaque clic tire une gerbe de plombs.
@@ -9,7 +10,10 @@ import { oublierAcces } from '../../lib/acces.js'
 // Un fantôme touché meurt sur le coup, avec une grosse tache de sang.
 
 const TIRS_POUR_DETRUIRE = 2
-const RECHARGE = 550 // ms entre deux tirs (le temps de pomper)
+// rythme proche du jeu d'origine : tir + ouverture + chargement + fermeture ≈ 1,5 s
+const IMAGE_FUSIL = 135 // ms par image du GIF pendant un tir
+const IMAGES_TIR = 11 // images jouées après le repos
+const RECHARGE = IMAGE_FUSIL * IMAGES_TIR + 20 // on ne peut retirer qu'une fois le fusil refermé
 const PLOMBS = 12 // plombs par tir
 const DISPERSION = 90 // rayon de la gerbe (px)
 const SANG = ['#7a0610', '#a50d1b', '#c0182a', '#d81e33']
@@ -95,8 +99,11 @@ function sonTir() {
     bruit(audio, 0.55, t, 'lowpass', 2600, 1) // détonation
     bruit(audio, 0.2, t, 'lowpass', 140, 1) // coup sourd
     bruit(audio, 0.35, t + 0.02, 'lowpass', 90, 0.9) // grondement
-    bruit(audio, 0.06, t + 0.3, 'highpass', 2500, 0.35) // tchk…
-    bruit(audio, 0.06, t + 0.42, 'highpass', 1800, 0.35) // …tchk (pompe)
+    // bruits mécaniques calés sur les images du GIF
+    const img = IMAGE_FUSIL / 1000
+    bruit(audio, 0.07, t + img * 3.5, 'highpass', 2500, 0.35) // le fusil s'ouvre
+    bruit(audio, 0.05, t + img * 6.5, 'highpass', 3200, 0.3) // cartouches
+    bruit(audio, 0.08, t + img * 9.5, 'highpass', 1800, 0.4) // il se referme
   } catch {
     /* audio indisponible */
   }
@@ -183,48 +190,77 @@ function TacheDeSang({ x, y, taille, rot, forme }) {
   )
 }
 
-/** Le fusil à pompe (dessin original), vu de dessus en perspective, bas de l'écran. */
+/**
+ * Le fusil = le GIF src/assets/images/Shotgun.gif, découpé en images :
+ * au repos on affiche l'image 0 ; à chaque tir on joue toute la séquence (tir + rechargement) une fois.
+ * Sans décodeur d'images (vieux navigateur) : le GIF s'affiche tel quel, en boucle.
+ */
 function Fusil({ tir }) {
-  return (
-    <svg viewBox="0 0 220 300" className="w-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="md-metal" x1="0" x2="1">
-          <stop offset="0" stopColor="#1c1d33" />
-          <stop offset="0.45" stopColor="#4b4d72" />
-          <stop offset="1" stopColor="#16172a" />
-        </linearGradient>
-        <linearGradient id="md-bois" x1="0" x2="1">
-          <stop offset="0" stopColor="#5e3a1c" />
-          <stop offset="0.5" stopColor="#9b6433" />
-          <stop offset="1" stopColor="#4a2d15" />
-        </linearGradient>
-      </defs>
-      {/* éclair du canon */}
-      <AnimatePresence>
-        {tir > 0 && (
-          <motion.g key={tir} initial={{ opacity: 1, scale: 0.6 }} animate={{ opacity: 0, scale: 1.4 }} transition={{ duration: 0.18 }} style={{ transformOrigin: '110px 18px' }}>
-            <path d="M110 -40 L124 4 L168 -6 L132 18 L160 48 L114 32 L106 70 L98 32 L52 46 L86 18 L50 -8 L96 4 Z" fill="#f8f08a" />
-            <path d="M110 -12 L118 10 L140 8 L122 20 L132 38 L112 28 L108 44 L102 28 L82 36 L96 20 L78 8 L102 10 Z" fill="#fff" />
-          </motion.g>
-        )}
-      </AnimatePresence>
-      {/* canons (deux tubes en perspective) */}
-      <path d="M94 18 L126 18 L140 210 L80 210 Z" fill="url(#md-metal)" />
-      <rect x="96" y="14" width="28" height="10" rx="4" fill="#0b0c1d" />
-      <path d="M100 30 L120 30 L126 200 L94 200 Z" fill="#000" opacity="0.25" />
-      {/* pompe en bois (recule après chaque tir) */}
-      <motion.g key={`pompe-${tir}`} initial={{ y: tir ? 26 : 0 }} animate={{ y: 0 }} transition={{ delay: 0.25, duration: 0.22, ease: 'easeOut' }}>
-        <path d="M72 120 L148 120 L160 200 L60 200 Z" fill="url(#md-bois)" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={70 + i * 2} y={132 + i * 14} width={80 - i * 4} height="3" fill="#3a2410" opacity="0.6" />
-        ))}
-      </motion.g>
-      {/* boîtier + mains */}
-      <path d="M50 200 L170 200 L190 300 L30 300 Z" fill="url(#md-metal)" />
-      <path d="M28 236 C14 250 12 290 22 300 L78 300 C80 280 72 250 58 236 Z" fill="#5e509c" />
-      <path d="M192 236 C206 250 208 290 198 300 L142 300 C140 280 148 250 162 236 Z" fill="#e8a5cb" />
-    </svg>
+  const canvas = useRef(null)
+  const [images, setImages] = useState(null)
+  const [sansDecodeur] = useState(() => typeof window === 'undefined' || !('ImageDecoder' in window))
+
+  // découpe du GIF en images (une seule fois)
+  useEffect(() => {
+    if (sansDecodeur) return
+    let actif = true
+    ;(async () => {
+      try {
+        const donnees = await (await fetch(gifFusil)).arrayBuffer()
+        const decodeur = new window.ImageDecoder({ data: donnees, type: 'image/gif' })
+        await decodeur.tracks.ready
+        const n = decodeur.tracks.selectedTrack.frameCount
+        const liste = []
+        for (let i = 0; i < n; i++) {
+          const { image } = await decodeur.decode({ frameIndex: i })
+          liste.push(await createImageBitmap(image))
+          image.close()
+        }
+        if (actif) setImages(liste)
+      } catch {
+        /* on garde le GIF animé en secours */
+      }
+    })()
+    return () => {
+      actif = false
+    }
+  }, [sansDecodeur])
+
+  const dessiner = useCallback(
+    (i) => {
+      const c = canvas.current
+      const img = images?.[i]
+      if (!c || !img) return
+      const g = c.getContext('2d')
+      g.imageSmoothingEnabled = false // pixels nets, même en très grand
+      g.clearRect(0, 0, c.width, c.height)
+      g.drawImage(img, 0, 0)
+    },
+    [images],
   )
+
+  // repos : image 0
+  useEffect(() => dessiner(0), [dessiner])
+
+  // tir : toute la séquence une fois, puis retour au repos
+  useEffect(() => {
+    if (!tir || !images) return
+    let i = 1
+    dessiner(i)
+    const minuteur = setInterval(() => {
+      i += 1
+      if (i >= images.length) {
+        clearInterval(minuteur)
+        dessiner(0)
+      } else dessiner(i)
+    }, IMAGE_FUSIL)
+    return () => clearInterval(minuteur)
+  }, [tir, images, dessiner])
+
+  if (sansDecodeur || !images) {
+    return <img src={gifFusil} alt="" aria-hidden="true" className="block w-full [image-rendering:pixelated]" />
+  }
+  return <canvas ref={canvas} width={images[0].width} height={images[0].height} aria-hidden="true" className="block w-full [image-rendering:pixelated]" />
 }
 
 export default function ModeDestruction() {
@@ -236,6 +272,12 @@ export default function ModeDestruction() {
   const [tues, setTues] = useState(0)
   const pret = useRef(true)
   const coups = useRef(new WeakMap())
+  const recul = useRef(null)
+
+  // recul du fusil à chaque tir
+  useEffect(() => {
+    if (tir) recul.current?.animate([{ translate: '0 24px' }, { translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.2,1.6,.5,1)' })
+  }, [tir])
 
   const gerbe = useCallback((x, y, sorte) => {
     const id = `${Date.now()}-${Math.random()}`
@@ -248,7 +290,7 @@ export default function ModeDestruction() {
   const my = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0)
   const fusilX = useSpring(useTransform(mx, (v) => (v - window.innerWidth / 2) * 0.35), { stiffness: 220, damping: 24 })
   const fusilRot = useSpring(useTransform(mx, (v) => ((v - window.innerWidth / 2) / window.innerWidth) * 14), { stiffness: 220, damping: 24 })
-  const fusilY = useSpring(useTransform(my, (v) => (v / window.innerHeight) * 30), { stiffness: 220, damping: 24 })
+  const fusilY = useSpring(useTransform(my, (v) => (v / window.innerHeight) * 12), { stiffness: 220, damping: 24 })
 
   /** Un fantôme touché meurt : flash rouge, tache de sang, jet de sang, il s'écrase et tombe. */
   const tuerFantome = useCallback(
@@ -423,18 +465,13 @@ export default function ModeDestruction() {
           </svg>
         </motion.div>
         {/* fusil */}
-        <div className="absolute bottom-0 left-1/2 w-[clamp(200px,28vw,400px)] -translate-x-1/2">
+        {/* fusil (GIF) : grand, en bas au centre, il suit un peu la souris */}
+        <div className="absolute bottom-0 left-1/2 w-[clamp(460px,62vw,1000px)] -translate-x-1/2">
           <motion.div style={{ x: fusilX, y: fusilY, rotate: fusilRot, transformOrigin: '50% 100%' }}>
-            {/* recul à chaque tir */}
-            <motion.div
-              key={tir}
-              initial={tir ? { y: 70, rotate: -6 } : false}
-              animate={{ y: 0, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 13 }}
-              className="translate-y-[18%]"
-            >
+            {/* petit recul à chaque tir (sans recréer le fusil : ses images restent décodées) */}
+            <div ref={recul} className="translate-y-[2%]">
               <Fusil tir={tir} />
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
