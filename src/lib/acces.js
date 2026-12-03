@@ -1,36 +1,74 @@
-import { HASH_CODE, HASH_EASTER_EGG, HASH_SCREAMER } from '../config.js'
+import { HASH_CODE, HASH_EASTER_EGG, HASH_PONG, HASH_SCREAMER } from '../config.js'
+import { ITERATIONS, SEL } from './parametresCode.js'
+
+// ===== Vérification des codes =====
+// Aucun mot n'est écrit dans le code source. Pour un mot tapé :
+//   jeton     = PBKDF2-SHA256(mot en MAJUSCULES, SEL, 150 000 itérations)  → lent : décourage les essais en masse
+//   empreinte = SHA-256(jeton)                                             → c'est elle qui est dans config.js
+// Le navigateur ne garde que le JETON (jamais le mot). Comme config.js ne contient que l'empreinte,
+// on ne peut pas fabriquer un jeton valide en lisant le code : il faut vraiment connaître le mot.
 
 const CLE = 'nuitmmi-code'
+const encodeur = new TextEncoder()
+const hex = (tampon) => [...new Uint8Array(tampon)].map((b) => b.toString(16).padStart(2, '0')).join('')
+const estJeton = (v) => /^[0-9a-f]{64}$/.test(v)
 
-async function empreinte(code) {
-  const valeur = code.trim().toUpperCase()
+const jetons = new Map() // mot → jeton (le calcul est volontairement lent : on ne le fait qu'une fois)
+
+async function jetonDe(mot) {
+  const valeur = mot.trim().toUpperCase()
+  if (!jetons.has(valeur)) {
+    jetons.set(
+      valeur,
+      (async () => {
+        try {
+          const cle = await crypto.subtle.importKey('raw', encodeur.encode(valeur), 'PBKDF2', false, ['deriveBits'])
+          const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: encodeur.encode(SEL), iterations: ITERATIONS }, cle, 256)
+          return hex(bits)
+        } catch {
+          return ''
+        }
+      })(),
+    )
+  }
+  return jetons.get(valeur)
+}
+
+async function empreinteDuJeton(jeton) {
   try {
-    const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(valeur))
-    return [...new Uint8Array(octets)].map((b) => b.toString(16).padStart(2, '0')).join('')
+    return hex(await crypto.subtle.digest('SHA-256', encodeur.encode(jeton)))
   } catch {
     return ''
   }
 }
 
-// Le vrai code (POLYVALENCE)
+const empreinteDuMot = async (mot) => empreinteDuJeton(await jetonDe(mot))
+
+// Le vrai code
 export async function verifierCode(code) {
-  return (await empreinte(code)) === HASH_CODE
+  return (await empreinteDuMot(code)) === HASH_CODE
 }
 
-// L'easter egg : l'autre mot de 11 lettres → site débloqué en mode destruction
+// Easter egg : site débloqué en mode destruction
 export async function verifierEasterEgg(code) {
-  return (await empreinte(code)) === HASH_EASTER_EGG
+  return (await empreinteDuMot(code)) === HASH_EASTER_EGG
 }
 
-// L'autre easter egg : le mot du screamer (ne débloque rien)
+// Easter egg : screamer (ne débloque rien)
 export async function verifierScreamer(code) {
-  return (await empreinte(code)) === HASH_SCREAMER
+  return (await empreinteDuMot(code)) === HASH_SCREAMER
 }
 
-// On garde le code trouvé : le site reste déverrouillé si on revient plus tard.
-export function memoriserAcces(code) {
+// Easter egg : Pong (ne débloque rien non plus)
+export async function verifierPong(code) {
+  return (await empreinteDuMot(code)) === HASH_PONG
+}
+
+// On garde l'accès : le site reste déverrouillé si on revient plus tard. Seul le jeton est stocké, jamais le mot.
+export async function memoriserAcces(code) {
+  const jeton = await jetonDe(code)
   try {
-    localStorage.setItem(CLE, code.trim().toUpperCase())
+    if (jeton) localStorage.setItem(CLE, jeton)
   } catch {
     /* stockage indisponible */
   }
@@ -44,25 +82,34 @@ export function oublierAcces() {
   }
 }
 
-function codeMemorise() {
+// Empreinte de l'accès mémorisé (rapide : un seul SHA-256 du jeton).
+// Les anciennes versions gardaient le mot en clair : on le convertit en jeton au passage.
+async function empreinteMemorisee() {
+  let valeur = ''
   try {
-    return localStorage.getItem(CLE) || ''
+    valeur = localStorage.getItem(CLE) || ''
   } catch {
     return ''
   }
+  if (!valeur) return ''
+  if (!estJeton(valeur)) {
+    const jeton = await jetonDe(valeur)
+    const h = await empreinteDuJeton(jeton)
+    if (h === HASH_CODE || h === HASH_EASTER_EGG) await memoriserAcces(valeur)
+    else oublierAcces()
+    return h
+  }
+  return empreinteDuJeton(valeur)
 }
 
-// Le code mémorisé est revérifié : écrire n'importe quoi dans le stockage ne suffit pas.
-// Les deux mots (le vrai et l'easter egg) débloquent le site.
+// L'accès mémorisé est revérifié : écrire n'importe quoi dans le stockage ne suffit pas.
+// Le vrai code et l'easter egg « destruction » débloquent le site.
 export async function estDeverrouille() {
-  const code = codeMemorise()
-  if (!code) return false
-  const h = await empreinte(code)
+  const h = await empreinteMemorisee()
   return h === HASH_CODE || h === HASH_EASTER_EGG
 }
 
-// Site débloqué avec le mot de l'easter egg → mode destruction actif
+// Site débloqué avec l'easter egg → mode destruction actif
 export async function estModeDestruction() {
-  const code = codeMemorise()
-  return code.length > 0 && (await verifierEasterEgg(code))
+  return (await empreinteMemorisee()) === HASH_EASTER_EGG
 }

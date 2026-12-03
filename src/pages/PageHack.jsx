@@ -12,8 +12,9 @@ import TransitionDehack from '../components/hack/TransitionDehack.jsx'
 import CompteARebours from '../components/ui/CompteARebours.jsx'
 import BoutonRond from '../components/ui/BoutonRond.jsx'
 import { LONGUEUR_CODE, MOQUERIES } from '../config.js'
-import { memoriserAcces, verifierCode, verifierEasterEgg, verifierScreamer } from '../lib/acces.js'
+import { memoriserAcces, verifierCode, verifierEasterEgg, verifierPong, verifierScreamer } from '../lib/acces.js'
 import Screamer from '../components/easter/Screamer.jsx'
+import Pong from '../components/easter/Pong.jsx'
 
 // Étape 1 : le site est piraté. On retrouve les 11 lettres puis on clique sur « DÉHACKER ».
 export default function PageHack() {
@@ -26,6 +27,7 @@ export default function PageHack() {
   const [sequence, setSequence] = useState(false)
   const [destruction, setDestruction] = useState(false) // easter egg : mot secret → mode destruction
   const [screamer, setScreamer] = useState(false) // easter egg : autre mot secret → singe qui hurle
+  const [pong, setPong] = useState(false) // easter egg : encore un autre mot → Pong à deux joueurs
   const refs = useRef([])
 
   const finTransition = useCallback(() => navigate('/valide', { replace: true }), [navigate])
@@ -34,6 +36,11 @@ export default function PageHack() {
     setValeurs(Array(LONGUEUR_CODE).fill(''))
     setMessage('« Je vous ai bien eu. » — le hacker')
     window.scrollTo(0, 0)
+  }, [])
+  const finPong = useCallback(() => {
+    setPong(false)
+    setValeurs(Array(LONGUEUR_CODE).fill(''))
+    setMessage('« Fini de jouer. Retrouvez le vrai code. » — le hacker')
   }, [])
 
   const valider = async (e) => {
@@ -49,6 +56,13 @@ export default function PageHack() {
     if (await verifierScreamer(code)) {
       setMessage('')
       setScreamer(true)
+      return
+    }
+    // 🏓 Pong : partie à deux, puis retour au code (rien n'est débloqué)
+    if (await verifierPong(code)) {
+      setMessage('')
+      document.activeElement?.blur() // sinon Z / S s'écrivent dans les cases pendant la partie
+      setPong(true)
       return
     }
     const egg = !(await verifierCode(code)) && (await verifierEasterEgg(code))
@@ -110,6 +124,7 @@ export default function PageHack() {
 
       {erreur && <ErreurGlitch key={essais} />}
       {screamer && <Screamer onFin={finScreamer} />}
+      {pong && <Pong onFermer={finPong} />}
       <AnimatePresence>{sequence && <TransitionDehack code={valeurs} onFin={finTransition} destruction={destruction} />}</AnimatePresence>
       {valide && !sequence && <motion.div className="fixed inset-0 z-[95] bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.6, 0] }} transition={{ duration: 0.5 }} />}
     </div>

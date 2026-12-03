@@ -24,7 +24,7 @@ Tu peux supprimer `src/App.css`, `src/assets/react.svg`, `vite.svg` et `hero.png
 | `#/jour-j`    | « La nuit n’a pas encore commencé »       |
 | `#/apres`     | « La nuit n’a pas encore commencé »       |
 
-Code : le mot de 11 lettres (stocké en SHA-256 dans `src/config.js`, jamais en clair).
+Codes : des mots de 11 lettres, jamais écrits dans le site. `src/config.js` ne contient que leur empreinte (PBKDF2 salé puis SHA-256, voir `src/lib/acces.js`). Pour changer un mot : `npm run empreinte -- NOUVEAUMOT`, puis coller le résultat dans `config.js`. Ne jamais écrire les mots en commentaire ni dans un commit.
 Une fois trouvé, il est gardé dans le `localStorage`. Pour rejouer le hack :
 `localStorage.removeItem('nuitmmi-code')` dans la console.
 
