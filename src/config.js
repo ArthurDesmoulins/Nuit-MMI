@@ -24,6 +24,10 @@ export const HASH_SCREAMER = '4dd095de19cbcd78369d0fe2a4e35ef850ea8fda365a0c3ef8
 // 🏓 Easter egg n°3 : Pong à deux joueurs au clavier, puis retour au code. Ne débloque rien.
 export const HASH_PONG = 'f777272c95cb82c55b0f95ae51f9a989f87b144439d0c89021f3c062168aac09'
 
+// 🔗 Easter egg n°4 : redirige simplement vers ce lien (même onglet). Ne débloque rien.
+export const HASH_REDIRECTION = '3965d0ef32ffb38a2cb0b96cd41602b5c9e777a7c0d846ba002940b62a8e8a58'
+export const LIEN_REDIRECTION = 'https://www.instagram.com/valentin.poinet/'
+
 // Bouton « Relancer » dans le header : oublie le code trouvé et renvoie sur la page piratée.
 // Pratique pour les tests / démos. Mettre à `false` pour le cacher (ex. avant la mise en ligne).
 export const BOUTON_RELANCER = true

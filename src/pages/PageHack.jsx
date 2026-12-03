@@ -11,8 +11,8 @@ import { glitch } from '../lib/glitch.js'
 import TransitionDehack from '../components/hack/TransitionDehack.jsx'
 import CompteARebours from '../components/ui/CompteARebours.jsx'
 import BoutonRond from '../components/ui/BoutonRond.jsx'
-import { LONGUEUR_CODE, MOQUERIES } from '../config.js'
-import { memoriserAcces, verifierCode, verifierEasterEgg, verifierPong, verifierScreamer } from '../lib/acces.js'
+import { LIEN_REDIRECTION, LONGUEUR_CODE, MOQUERIES } from '../config.js'
+import { memoriserAcces, verifierCode, verifierEasterEgg, verifierPong, verifierRedirection, verifierScreamer } from '../lib/acces.js'
 import Screamer from '../components/easter/Screamer.jsx'
 import Pong from '../components/easter/Pong.jsx'
 
@@ -56,6 +56,11 @@ export default function PageHack() {
     if (await verifierScreamer(code)) {
       setMessage('')
       setScreamer(true)
+      return
+    }
+    // 🔗 redirection : on part directement vers le lien
+    if (await verifierRedirection(code)) {
+      window.location.href = LIEN_REDIRECTION
       return
     }
     // 🏓 Pong : partie à deux, puis retour au code (rien n'est débloqué)

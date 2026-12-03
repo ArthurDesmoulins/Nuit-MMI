@@ -1,4 +1,4 @@
-import { HASH_CODE, HASH_EASTER_EGG, HASH_PONG, HASH_SCREAMER } from '../config.js'
+import { HASH_CODE, HASH_EASTER_EGG, HASH_PONG, HASH_REDIRECTION, HASH_SCREAMER } from '../config.js'
 import { ITERATIONS, SEL } from './parametresCode.js'
 
 // ===== Vérification des codes =====
@@ -62,6 +62,11 @@ export async function verifierScreamer(code) {
 // Easter egg : Pong (ne débloque rien non plus)
 export async function verifierPong(code) {
   return (await empreinteDuMot(code)) === HASH_PONG
+}
+
+// Easter egg : redirection vers un lien (ne débloque rien)
+export async function verifierRedirection(code) {
+  return (await empreinteDuMot(code)) === HASH_REDIRECTION
 }
 
 // On garde l'accès : le site reste déverrouillé si on revient plus tard. Seul le jeton est stocké, jamais le mot.
