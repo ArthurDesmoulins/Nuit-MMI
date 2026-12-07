@@ -15,7 +15,7 @@ export default function PagePasCommence() {
   return (
     <section className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden pt-28 pb-20">
       <FondEtoile graine={pathname === '/apres' ? 77 : 42} />
-      <FondPacman variante="simple" />
+      <FondPacman variante="simple" className="hidden md:block" />
 
       <motion.p
         className="relative font-titre text-xl font-bold tracking-[0.2em] text-rose uppercase md:text-2xl"

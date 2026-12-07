@@ -6,7 +6,8 @@ import photoTrophee from '../../assets/images/Trophée.png'
 export default function Trophee() {
   return (
     <section className="relative overflow-hidden">
-      <FondPacman variante="trophee" />
+      {/* pointillés : seulement sur grand écran (en mobile, une seule colonne : ils passeraient sur le texte) */}
+      <FondPacman variante="trophee" className="hidden md:block" />
       <div className="conteneur section-y relative grid items-center gap-14 md:grid-cols-2 lg:gap-24">
         <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-20%' }} transition={{ duration: 0.6 }}>
           <h2 className="font-texte text-[clamp(2.4rem,5vw,4rem)] leading-none font-bold">

@@ -244,6 +244,10 @@
 .mode-destruction * {
   cursor: none !important;
 }
+/* mobile : taper vite = tirer, pas zoomer */
+.mode-destruction {
+  touch-action: manipulation;
+}
 .mode-destruction [data-destruction-hud],
 .mode-destruction [data-destruction-hud] * {
   cursor: pointer !important;

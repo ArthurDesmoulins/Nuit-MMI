@@ -49,7 +49,7 @@ export default function SaisieCode({ valeurs, setValeurs, refs, erreur = false, 
   }
 
   return (
-    <div role="group" aria-label={`Code de ${LONGUEUR_CODE} lettres`} className={`flex w-full justify-center gap-1 sm:gap-2 lg:gap-3 ${erreur ? 'animate-tremble' : ''}`}>
+    <div role="group" aria-label={`Code de ${LONGUEUR_CODE} lettres`} className={`flex w-full flex-wrap justify-center gap-2 sm:flex-nowrap lg:gap-3 ${erreur ? 'animate-tremble' : ''}`}>
       {valeurs.map((v, i) => {
         const plein = Boolean(v)
         const style = STYLES_LETTRE[i % STYLES_LETTRE.length]
@@ -68,7 +68,7 @@ export default function SaisieCode({ valeurs, setValeurs, refs, erreur = false, 
             onKeyDown={(e) => touche(i, e)}
             onPaste={coller}
             onFocus={(e) => e.target.select()}
-            className={`aspect-[3/4] min-w-0 max-w-[96px] flex-1 p-0 text-center text-[clamp(1.25rem,5vw,3.6rem)] leading-none caret-rose outline-none transition-[transform,background-color] duration-200 ${
+            className={`aspect-[3/4] min-w-0 max-w-[96px] grow-0 basis-[calc((100%-2.5rem)/6)] p-0 text-center text-[clamp(1.5rem,7vw,3.6rem)] sm:grow sm:basis-0 leading-none caret-rose outline-none transition-[transform,background-color] duration-200 ${
               valide
                 ? 'scale-105 bg-jaune font-archivo text-nuit'
                 : plein && erreur

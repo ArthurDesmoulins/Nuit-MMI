@@ -477,15 +477,19 @@ export default function ModeDestruction() {
       </div>
 
       {/* tableau de bord */}
-      <div data-destruction-hud className="fixed bottom-4 left-4 z-[80] max-w-[calc(100vw-2rem)] bg-nuit/90 p-4 font-courier text-jaune ring-2 ring-rose">
-        <p className="text-lg font-bold">☠ MODE DESTRUCTION</p>
-        <p className="text-lg">Éléments détruits : {detruits}</p>
-        <p className="text-lg">Fantômes tués : {tues}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => window.location.reload()} className="cursor-pointer bg-rose px-3 py-1 text-lg text-nuit hover:bg-jaune">
+      {/* mobile : bandeau compact en haut, sous le menu (le bas de l'écran est pour le fusil) — ordinateur : en bas à gauche */}
+      <div data-destruction-hud className="fixed top-[84px] left-3 z-[80] flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1 bg-nuit/90 px-3 py-2 font-courier text-lg text-jaune ring-2 ring-rose md:top-auto md:bottom-4 md:left-4 md:block md:p-4">
+        <p className="font-bold">☠<span className="hidden md:inline"> MODE DESTRUCTION</span></p>
+        <p>
+          <span className="md:hidden">💥 {detruits} · 👻 {tues}</span>
+          <span className="hidden md:inline">Éléments détruits : {detruits}</span>
+        </p>
+        <p className="hidden md:block">Fantômes tués : {tues}</p>
+        <div className="flex flex-wrap gap-2 md:mt-3">
+          <button type="button" onClick={() => window.location.reload()} className="cursor-pointer bg-rose px-2 py-0.5 text-lg text-nuit hover:bg-jaune md:px-3 md:py-1">
             Réparer
           </button>
-          <button type="button" onClick={desarmer} className="cursor-pointer bg-jaune px-3 py-1 text-lg text-nuit hover:bg-rose">
+          <button type="button" onClick={desarmer} className="cursor-pointer bg-jaune px-2 py-0.5 text-lg text-nuit hover:bg-rose md:px-3 md:py-1">
             Désarmer
           </button>
         </div>
