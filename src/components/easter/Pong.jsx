@@ -374,7 +374,13 @@ export default function Pong({ onFermer }) {
       <button
         type="button"
         onClick={onFermer}
-        className="absolute top-4 right-4 z-10 cursor-pointer border-2 border-rose px-3 py-1.5 font-titre text-[18px] font-bold text-rose transition-colors hover:bg-rose hover:text-nuit"
+        className={`absolute z-10 cursor-pointer border-2 border-rose bg-nuit px-3 py-1.5 font-titre text-[18px] font-bold text-rose transition-colors hover:bg-rose hover:text-nuit ${
+          // tactile en pleine partie : sur le filet, entre les deux joueurs, pour ne gêner aucun doigt
+          // (portrait : milieu de l'écran — paysage : en haut au milieu). Sinon : en haut à droite.
+          tactile && phase === 'jeu'
+            ? 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 landscape:top-3 landscape:translate-y-0'
+            : 'top-4 right-4'
+        }`}
       >
         Quitter{!tactile && ' (Échap)'}
       </button>

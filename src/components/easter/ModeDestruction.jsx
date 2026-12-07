@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { oublierAcces } from '../../lib/acces.js'
-import gifFusil from '../../assets/images/Shotgun.gif'
+import plancheFusil from '../../assets/images/Shotgun-planche.png'
 
 // 🥚 Easter egg « mode destruction » (site débloqué avec le mot secret, voir config.js).
 // Un fusil à pompe vu à la première personne suit la souris : chaque clic tire une gerbe de plombs.
@@ -191,76 +191,48 @@ function TacheDeSang({ x, y, taille, rot, forme }) {
 }
 
 /**
- * Le fusil = le GIF src/assets/images/Shotgun.gif, découpé en images :
- * au repos on affiche l'image 0 ; à chaque tir on joue toute la séquence (tir + rechargement) une fois.
- * Sans décodeur d'images (vieux navigateur) : le GIF s'affiche tel quel, en boucle.
+ * Le fusil = les 12 images du GIF Shotgun.gif, rangées côte à côte dans Shotgun-planche.png.
+ * Au repos : image 0, immobile. À chaque tir (et seulement au tir) : toute la séquence une fois, puis retour au repos.
+ * Une simple image de fond qu'on décale : même rendu sur tous les navigateurs (iPhone compris).
  */
+const IMAGES_PLANCHE = 12
+
+const positionImage = (i) => `${(i / (IMAGES_PLANCHE - 1)) * 100}% 0`
+
 function Fusil({ tir }) {
-  const canvas = useRef(null)
-  const [images, setImages] = useState(null)
-  const [sansDecodeur] = useState(() => typeof window === 'undefined' || !('ImageDecoder' in window))
+  const ref = useRef(null)
 
-  // découpe du GIF en images (une seule fois)
   useEffect(() => {
-    if (sansDecodeur) return
-    let actif = true
-    ;(async () => {
-      try {
-        const donnees = await (await fetch(gifFusil)).arrayBuffer()
-        const decodeur = new window.ImageDecoder({ data: donnees, type: 'image/gif' })
-        await decodeur.tracks.ready
-        const n = decodeur.tracks.selectedTrack.frameCount
-        const liste = []
-        for (let i = 0; i < n; i++) {
-          const { image } = await decodeur.decode({ frameIndex: i })
-          liste.push(await createImageBitmap(image))
-          image.close()
-        }
-        if (actif) setImages(liste)
-      } catch {
-        /* on garde le GIF animé en secours */
-      }
-    })()
-    return () => {
-      actif = false
-    }
-  }, [sansDecodeur])
-
-  const dessiner = useCallback(
-    (i) => {
-      const c = canvas.current
-      const img = images?.[i]
-      if (!c || !img) return
-      const g = c.getContext('2d')
-      g.imageSmoothingEnabled = false // pixels nets, même en très grand
-      g.clearRect(0, 0, c.width, c.height)
-      g.drawImage(img, 0, 0)
-    },
-    [images],
-  )
-
-  // repos : image 0
-  useEffect(() => dessiner(0), [dessiner])
-
-  // tir : toute la séquence une fois, puis retour au repos
-  useEffect(() => {
-    if (!tir || !images) return
+    const el = ref.current
+    if (!tir || !el) return
+    const poser = (i) => (el.style.backgroundPosition = positionImage(i))
     let i = 1
-    dessiner(i)
+    poser(i)
     const minuteur = setInterval(() => {
       i += 1
-      if (i >= images.length) {
+      if (i >= IMAGES_PLANCHE) {
         clearInterval(minuteur)
-        dessiner(0)
-      } else dessiner(i)
+        poser(0)
+      } else poser(i)
     }, IMAGE_FUSIL)
-    return () => clearInterval(minuteur)
-  }, [tir, images, dessiner])
+    return () => {
+      clearInterval(minuteur)
+      poser(0)
+    }
+  }, [tir])
 
-  if (sansDecodeur || !images) {
-    return <img src={gifFusil} alt="" aria-hidden="true" className="block w-full [image-rendering:pixelated]" />
-  }
-  return <canvas ref={canvas} width={images[0].width} height={images[0].height} aria-hidden="true" className="block w-full [image-rendering:pixelated]" />
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="aspect-[201/130] w-full bg-no-repeat [image-rendering:pixelated]"
+      style={{
+        backgroundImage: `url(${plancheFusil})`,
+        backgroundSize: `${IMAGES_PLANCHE * 100}% 100%`,
+        backgroundPosition: positionImage(0),
+      }}
+    />
+  )
 }
 
 export default function ModeDestruction() {
