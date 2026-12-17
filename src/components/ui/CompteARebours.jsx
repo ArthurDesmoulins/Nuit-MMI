@@ -31,8 +31,9 @@ function Chiffre({ valeur }) {
 }
 
 /** Bande rose avec le compte à rebours jusqu'au début de la Nuit MMI. */
-export default function CompteARebours({ className = '', penche = false, grand = false }) {
-  const t = useCompteARebours(DEBUT_NUIT)
+// cible : la date visée (par défaut le début de la Nuit MMI)
+export default function CompteARebours({ className = '', penche = false, grand = false, cible = DEBUT_NUIT }) {
+  const t = useCompteARebours(cible)
   return (
     <div
       className={`relative bg-rose ${grand ? 'py-12 md:py-20' : 'py-10 md:py-14'} ${penche ? 'chrono-penche' : ''} ${className}`}

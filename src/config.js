@@ -3,6 +3,9 @@
 // Début de la Nuit MMI (fin du compte à rebours).
 export const DEBUT_NUIT = new Date('2027-01-07T09:00:00+01:00')
 
+// Page « L'après » : compte à rebours jusqu'à ce jour-là (lundi 11 janvier 2027).
+export const DATE_APRES = new Date('2027-01-11T09:00:00+01:00')
+
 // Nombre de lettres du mot de passe (une case par lettre).
 export const LONGUEUR_CODE = 11
 
