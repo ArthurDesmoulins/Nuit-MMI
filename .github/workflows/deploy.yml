@@ -87,7 +87,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
       # Le dossier FTP devient une copie exacte de dist/ :
-      # tout ce qui n'est pas dans dist/ y est supprimé.
+      # tout ce qui n'est pas dans dist/ y est supprimé…
+      # SAUF api/donnees/ : le journal des connexions de la page admin, écrit par le serveur
+      # (exclu de la copie : jamais effacé ni écrasé par un déploiement).
       - name: Envoyer sur le FTP
         id: ftp
         if: steps.config.outputs.deploy == 'true'
@@ -103,5 +105,5 @@ jobs:
             set net:timeout 20
             set net:reconnect-interval-base 5
             open --env-password -u \"$FTP_USERNAME\" \"$FTP_SERVER\"
-            mirror --reverse --delete --verbose dist/ \"$FTP_REMOTE_DIR\"
+            mirror --reverse --delete --verbose --exclude-glob api/donnees/ --exclude-glob 'api/donnees/*' dist/ \"$FTP_REMOTE_DIR\"
           "

@@ -44,6 +44,9 @@ async function empreinteDuJeton(jeton) {
 
 const empreinteDuMot = async (mot) => empreinteDuJeton(await jetonDe(mot))
 
+// Jeton d'un mot (pour signaler au serveur une connexion réussie, sans jamais envoyer le mot)
+export const jetonDuCode = (mot) => jetonDe(mot)
+
 // Le vrai code
 export async function verifierCode(code) {
   return (await empreinteDuMot(code)) === HASH_CODE

@@ -54,3 +54,12 @@ src/
 - **Position des fantômes du hero** : `src/data/fantomesHero.js`.
 - **Logo** : `components/ui/LogoNuitMMI.jsx` (logo vectoriel), utilisé par `components/ui/Logo.jsx` dans le header, le menu mobile et le footer.
 - **Lien Twitch** : `LIEN_TWITCH` dans `Live.jsx`.
+
+## Page admin (connexions réussies)
+
+Adresse : `#/admin` (dans aucun menu). Elle liste chaque code trouvé : date et heure, quel code (le vrai ou un easter egg), type d'appareil. Aucune adresse IP n'est enregistrée.
+
+- **Fonctionne seulement en ligne** (alwaysdata) : elle s'appuie sur le PHP de `public/api/`. En local avec `npm run dev`, elle affiche « le serveur ne répond pas ».
+- **Mot de passe** : choisis-en un, puis lance `npm run mdp-admin -- TonMotDePasse` et colle le résultat dans `ADMIN_EMPREINTE` (fichier `public/api/config.php`). Tant que c'est vide, la page admin reste fermée.
+- **Si tu changes un code** (`npm run empreinte -- MOT`), recopie aussi la nouvelle empreinte dans `EMPREINTES_CODES` de `public/api/config.php`.
+- **Le journal** est écrit par le serveur dans `api/donnees/` (illisible depuis le web). Le déploiement FTP exclut ce dossier : il n'est jamais effacé par une mise en ligne.

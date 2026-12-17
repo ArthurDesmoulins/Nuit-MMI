@@ -15,6 +15,7 @@ import { LIEN_REDIRECTION, LONGUEUR_CODE, MOQUERIES } from '../config.js'
 import { memoriserAcces, verifierCode, verifierEasterEgg, verifierPong, verifierRedirection, verifierScreamer } from '../lib/acces.js'
 import Screamer from '../components/easter/Screamer.jsx'
 import Pong from '../components/easter/Pong.jsx'
+import { signalerConnexion } from '../lib/journalConnexions.js'
 
 // Étape 1 : le site est piraté. On retrouve les 11 lettres puis on clique sur « DÉHACKER ».
 export default function PageHack() {
@@ -54,17 +55,20 @@ export default function PageHack() {
     }
     // 🐒 screamer : on fait peur, puis retour au code (rien n'est débloqué)
     if (await verifierScreamer(code)) {
+      signalerConnexion(code) // pour la page admin
       setMessage('')
       setScreamer(true)
       return
     }
     // 🔗 redirection : on part directement vers le lien
     if (await verifierRedirection(code)) {
+      signalerConnexion(code)
       window.location.href = LIEN_REDIRECTION
       return
     }
     // 🏓 Pong : partie à deux, puis retour au code (rien n'est débloqué)
     if (await verifierPong(code)) {
+      signalerConnexion(code)
       setMessage('')
       document.activeElement?.blur() // sinon Z / S s'écrivent dans les cases pendant la partie
       setPong(true)
@@ -72,6 +76,7 @@ export default function PageHack() {
     }
     const egg = !(await verifierCode(code)) && (await verifierEasterEgg(code))
     if (egg || (await verifierCode(code))) {
+      signalerConnexion(code)
       memoriserAcces(code)
       setDestruction(egg)
       setValide(true)

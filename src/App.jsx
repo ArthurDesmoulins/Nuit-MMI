@@ -6,6 +6,7 @@ import PageValidation from './pages/PageValidation.jsx'
 import PageEvenement from './pages/PageEvenement.jsx'
 import PageProgramme from './pages/PageProgramme.jsx'
 import PagePasCommence from './pages/PagePasCommence.jsx'
+import PageAdmin from './pages/PageAdmin.jsx'
 import SiteLayout from './components/layout/SiteLayout.jsx'
 import ModeDestruction from './components/easter/ModeDestruction.jsx'
 
@@ -90,6 +91,8 @@ export default function App() {
           <Route path="/jour-j" element={<PagePasCommence />} />
           <Route path="/apres" element={<PagePasCommence />} />
         </Route>
+        {/* admin : dans aucun menu, protégé par mot de passe côté serveur */}
+        <Route path="/admin" element={<PageAdmin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
